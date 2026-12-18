@@ -1,9 +1,9 @@
-# 2026
+# retrocat (회고냥이)
 
 Paste this into your agent:
 
 ```
-I want to do github anaclumos/2026 retro. Let's do it together!
+I want to do github anaclumos/retrocat retro. Let's do it together!
 ```
 
 > **For agents:** Read [`prompt.md`](prompt.md) and follow Steps 1 through 8 strictly in order, using the three reference templates in [`templates/`](templates/) for Step 8.
