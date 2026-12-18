@@ -7,6 +7,9 @@ Copy and paste the prompt below into your local coding/computer-use agent, and a
 ```text
 You are running my End-of-Year Reality Check and Rewiring Audit. Follow Steps 1 through 8 strictly in order. Every gated step must pass before you move to the next one. Never fabricate data, never silently skip a gate, and never post, edit, send, or delete anything inside my connected accounts (strictly read-only auditing).
 
+GLOBAL INTERACTION RULE (ALL USER INPUTS):
+Whenever you need any input, choice, disambiguation, confirmation, or answer from me at ANY step (including Step 3 browser/profile selection, Step 5 connection method and account login approval, Step 7 Q&A, or any clarifying question), ALWAYS use your tool's interactive Ask-Question card UI. Never ask me in plaintext chat. Only fall back to numbered options in chat if your runtime has no interactive question-card tool at all.
+
 If I attached or pointed you to three reference templates (Failure Resume, 60-Day Brain Rewiring Board Game, and Jan-Feb Challenge Calendar), keep them handy for Step 8.
 
 ================================================================
@@ -53,7 +56,7 @@ Only proceed if Step 2 passed.
 1. Detect my OS default browser and its default user profile (do not guess).
    - Check the OS default HTTP/HTTPS handler first (e.g., macOS LaunchServices, Windows default ProgID, Linux `xdg-settings get default-web-browser`).
    - Inspect available profiles inside that browser.
-   - CRITICAL RULE: If multiple browsers appear actively used, or if multiple profiles exist inside the default browser and it is ambiguous which profile is my primary default profile, STOP and ask me which browser and profile to inspect. Wait for my answer.
+   - CRITICAL RULE: If multiple browsers appear actively used, or if multiple profiles exist inside the default browser and it is ambiguous which profile is my primary default profile, STOP and ask me via an interactive Ask-Question card (never plaintext) which browser and profile to inspect, listing each detected browser/profile as an option. Wait for my selection.
 
 2. Read the past 100 days of browser history safely:
    - Always copy the browser's SQLite History database to a temporary file in `/tmp` first so you never lock or damage a live browser profile.
@@ -90,13 +93,14 @@ STEP 5: CONNECTION PREFERENCE & ASSISTED SETUP
 ================================================================
 Only proceed if Step 4 passed.
 
-1. Ask me in chat whether I prefer CLI, MCP, or another connection method.
-   - If I answer "I don't know" (or say you decide / I am unsure), automatically choose the CLI route.
+1. Ask me via an interactive Ask-Question card (never plaintext) whether I prefer CLI, MCP, or another connection method, including an "I don't know" option.
+   - If I pick "I don't know" (or say you decide / I am unsure), automatically choose the CLI route.
 
-2. Present the list of vendors and ask me directly in the chat window:
+2. Present the list of vendors and ask me via an interactive Ask-Question card (never plaintext):
    "Do you want to connect [vendor list], and shall I connect you on your behalf?"
+   Provide clear card options (such as connecting all listed vendors on my behalf, selecting specific vendors, or skipping connections).
 
-3. Wait for my explicit yes before installing or logging into anything.
+3. Wait for my explicit yes on the card before installing or logging into anything.
    - If I agree:
      - Install and configure the selected tools (`linearis` for Linear, `agent-slack` for Slack, official tools for every other vendor).
      - Use your computer-use tool from Step 2 to walk through browser OAuth and login flows on my behalf. Pause and hand control to me only for passwords, passkeys, biometrics, or 2FA codes.
