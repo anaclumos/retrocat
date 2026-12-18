@@ -143,7 +143,7 @@ Rules for all three PDFs:
 - Paper: A4 only. Set `@page { size: A4 portrait; margin: 0; }` or `@page { size: A4 landscape; margin: 0; }`. Never US Letter.
 - Pages: exactly 2 pages each, printed double-sided. Page 1 is the front, page 2 is the back. Nothing spills onto a third page.
 - Text: strictly minimal. No subtitles, no footers, no page numbers, no chart footnotes, no filler paragraphs. If a piece of text can be removed without losing meaning, remove it. Rules and How to Play always go on the back.
-- Typography: sentence case everywhere. No all-caps text, no letter-spaced caps, no small labels above headings (eyebrows), no isometric or 3D technical drawings.
+- Typography: sentence case everywhere. Use `Sunghyun Sans KR Hanja` (`https://cdn.jsdelivr.net/gh/anaclumos/sunghyun-sans@v1.2.0/dist/web/css/sunghyun-sans-kr-hanja-dynamic-subset.min.css`) for main body text (keeping `Fredoka` for playful display headings/tiles and `Times New Roman` for the banker resume). No all-caps text, no letter-spaced caps, no small labels above headings (eyebrows), no isometric or 3D technical drawings.
 - Copy: plain ASCII. No em or en dashes, no curly quotes, no buzzwords.
 - Plan: a 2-week warm-up (W1 to W14, the 14 days before Jan 1, so Dec 18 to 31) followed by the 60 days (Day 1 is Jan 1, Day 60 is Mar 1 in a non-leap year). If today is already past Dec 18, start at the warm-up step for tomorrow's date.
 
