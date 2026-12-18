@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Jan-Feb Challenge Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  /* A4 landscape, duplex. Front: warm-up (Dec 18 to 31) and January. Back: February and day 60. */
+  @page { size: A4 landscape; margin: 0; }
+
+  :root {
+    --ink: #1f1235;
+    --ink-2: #4a3f5c;
+    --muted: #7c7189;
+    --faint: #b9b0c4;
+    --line: #ebe5f0;
+    --fun: "Fredoka", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif;
+    --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #fff; color: var(--ink); font-family: var(--sans); font-size: 8pt; line-height: 1.3; }
+
+  .sheet { width: 297mm; height: 210mm; padding: 10mm 11mm 9mm; display: flex; flex-direction: column; gap: 3.4mm; overflow: hidden; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+
+  .mast { display: flex; justify-content: space-between; align-items: flex-end; }
+  .mast h1 { font-family: var(--fun); font-size: 28pt; font-weight: 700; line-height: 0.95; letter-spacing: -0.01em; }
+  .mast h1 span { color: #ff4fa3; }
+  .mast .right { display: flex; align-items: center; gap: 6mm; }
+  .trip { display: flex; gap: 0.8mm; width: 58mm; }
+  .trip i { height: 2.6mm; border-radius: 1.3mm; background: var(--c); }
+  .trip i.off { opacity: 0.22; }
+  .tally { font-family: var(--fun); font-size: 14pt; font-weight: 600; white-space: nowrap; }
+  .blank { display: inline-block; width: 13mm; border-bottom: 1.2px solid var(--ink); margin-right: 1.4mm; }
+
+  .grid {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: repeat(7, 1fr) 11mm; grid-auto-rows: minmax(0, 1fr); grid-template-rows: 6mm;
+    border-top: 1.2px solid var(--ink); border-left: 0.75px solid var(--line);
+  }
+  .grid > * { border-right: 0.75px solid var(--line); border-bottom: 0.75px solid var(--line); min-width: 0; min-height: 0; }
+  .wd { display: flex; align-items: center; padding-left: 2mm; font-size: 8pt; font-weight: 500; color: var(--muted); border-right: 0 !important; }
+  .wd.end { justify-content: center; padding: 0; }
+
+  .day { position: relative; padding: 1.8mm 2mm 1.8mm; display: flex; flex-direction: column; }
+  .day::before { content: ""; position: absolute; left: -0.4px; right: -0.4px; top: -0.4px; height: 1.8px; background: var(--c); }
+  .day .row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .day .date { font-family: var(--fun); font-size: 14pt; font-weight: 600; line-height: 1; }
+  .day .date small { font-size: 9pt; font-weight: 500; color: var(--muted); margin-right: 0.8mm; }
+  .day svg { width: 6.9mm; height: 6.9mm; flex: none; display: block; }
+  .day .ch { margin-top: 1.2mm; font-size: 7.5pt; line-height: 1.25; text-wrap: balance; }
+  .mark { margin-top: auto; display: flex; align-items: center; gap: 1.6mm; }
+  .box { width: 3.8mm; height: 3.8mm; border: 1px solid var(--ink); border-radius: 1mm; flex: none; }
+  .strike { flex: 1; border-top: 0.75px dashed var(--faint); }
+  .wk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4mm; font-family: var(--fun); font-size: 9pt; font-weight: 600; color: var(--muted); border-right: 0.75px solid var(--line); }
+
+  .key { padding: 2.4mm 3mm; display: flex; flex-direction: column; justify-content: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 2mm 5mm; }
+  .legend span { display: inline-flex; align-items: center; gap: 1.5mm; font-size: 8.4pt; color: var(--ink-2); }
+  .legend svg { width: 5.2mm; height: 5.2mm; display: block; }
+
+  .seal { grid-column: span 4; position: relative; padding: 3mm 4mm; display: grid; grid-template-columns: 15mm 1fr; gap: 4mm; align-items: center; }
+  .seal::before { content: ""; position: absolute; left: -0.4px; right: -0.4px; top: -0.4px; height: 1.8px; background: #ff8a3d; }
+  .seal svg { width: 15mm; height: 15mm; display: block; }
+  .seal h2 { font-family: var(--fun); font-size: 15pt; font-weight: 700; line-height: 1.1; }
+  .seal .sign { margin-top: 3mm; display: flex; align-items: center; gap: 2mm; font-size: 8.4pt; color: var(--muted); }
+  .seal .sign i.line { flex: 1; border-top: 1px solid var(--ink); }
+  .total { grid-column: span 4; padding: 3mm 5mm; display: flex; flex-direction: column; justify-content: center; gap: 2mm; }
+  .total strong { font-family: var(--fun); font-size: 16pt; font-weight: 600; }
+  .total span { font-size: 9pt; color: var(--muted); }
+  .total .blank { width: 16mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ FRONT: WARM-UP + JANUARY ============ -->
+<section class="sheet" data-page="0">
+  <header class="mast">
+    <h1>January <span>2027</span></h1>
+    <div class="right">
+      <div class="trip"></div>
+      <div class="tally"><i class="blank"></i>of 45 done</div>
+    </div>
+  </header>
+  <div class="grid"></div>
+</section>
+
+<!-- ============ BACK: FEBRUARY + DAY 60 ============ -->
+<section class="sheet" data-page="1">
+  <header class="mast">
+    <h1>February <span>2027</span></h1>
+    <div class="right">
+      <div class="trip"></div>
+      <div class="tally"><i class="blank"></i>of 28 done</div>
+    </div>
+  </header>
+  <div class="grid"></div>
+</section>
+
+<script>
+/* ---------------- Content: copied 1:1 from the board ---------------- */
+const ZONES = [
+  { name: 'Warm-up', dates: 'Dec 18 to 31', color: '#38bdf8', deep: '#0369a1', note: 'Easy reps. No streak pressure.' },
+  { name: 'Detox', dates: 'Jan 1 to 15', color: '#ff4fa3', deep: '#be185d', note: '' },
+  { name: 'Rhythm', dates: 'Jan 16 to 30', color: '#8b5cf6', deep: '#5b21b6', note: 'Strict lane: app blocker on. Gentle lane: 10m daily cap.' },
+  { name: 'Ship', dates: 'Jan 31 to Feb 14', color: '#22c55e', deep: '#15803d', note: 'Quiet lane: ship first. Public lane: announce first.' },
+  { name: 'Identity', dates: 'Feb 15 to Mar 1', color: '#ff8a3d', deep: '#c2410c', note: '' },
+];
+const WARM = [
+  'List 3 things you quit.',
+  'Delete 1 app you never open.',
+  'Lights out by midnight.',
+  '10m walk, phone in pocket.',
+  'Clear your desktop.',
+  'Mute 5 group chats.',
+  '25m focus, timer on.',
+  'Phone away at dinner.',
+  'List every open promise.',
+  'Plan tomorrow on paper.',
+  'Archive 50 old emails.',
+  'Tell 1 person the plan.',
+  'Pick your 1 list app.',
+  'Pin this board up.',
+];
+const DAYS = [
+  ['Kill old boards. Keep 1 list.', 'start'],
+  ['Charge phone outside bedroom.'],
+  ['Answer 3 oldest guilt DMs.'],
+  ['45m deep work before Slack.'],
+  ['Ship 1 ugly thing by noon.'],
+  ['No new apps. No config.', 'trap'],
+  ['7 days. Claim a coffee.', 'pay'],
+  ['15m inbox: reply or archive.'],
+  ['Say no once. No "maybe later".'],
+  ['20m walk. Post nothing.'],
+  ['Book two 2h focus blocks.'],
+  ['Finish or kill 1 open loop.'],
+  ['Inbox under 15. No bankruptcy.'],
+  ['2 weeks. Dinner out.', 'pay'],
+  ['Show 14 checks. Blocker or 10m cap.', 'boss'],
+  ['Run your lane rule all day.'],
+  ['10m Sunday reset. Pick 3.'],
+  ['No grand plans. Top 3 only.', 'trap'],
+  ['Cut 1 scope in half.'],
+  ['Lanes merge. Log what stuck.'],
+  ['3 weeks. Movie night.', 'pay'],
+  ['Reply same day, by 6 PM.'],
+  ['90m with one tab open.'],
+  ['Keep every "EOD" promise.'],
+  ["Double today's estimate."],
+  ['Thank 1 person. No ask.'],
+  ['Screens off at 11 PM.'],
+  ['Tell a friend 1 goal is dead.'],
+  ['Freeze scope for day 30.'],
+  ['Publish an ugly v1.', 'boss'],
+  ['Tally January honestly.'],
+  ['Create 60m before any feed.'],
+  ['Pick a lane: quiet or public.', 'fork'],
+  ['Send the hardest email first.'],
+  ['5 weeks. Afternoon off.', 'pay'],
+  ['Ship v1.1. No rewrite.'],
+  ['Lanes merge. Ask 1 user.'],
+  ['Two 60m blocks, phone away.'],
+  ['Cancel 1 useless meeting.'],
+  ['Park shiny ideas in Icebox.', 'trap'],
+  ['2-minute rule on every ask.'],
+  ['6 weeks. Buy 1 book.', 'pay'],
+  ['30m boring workout. No pics.'],
+  ['Unsubscribe from 15 things.'],
+  ['Prove 7 days, zero misses.', 'boss'],
+  ['First hour: no news, no feeds.'],
+  ['Promise late, deliver early.'],
+  ['Share 1 lesson in 150 words.'],
+  ['7 weeks. Celebrate quietly.', 'pay'],
+  ['Reread the Failure Resume.'],
+  ['Call 2 drifted friends.'],
+  ['Finish the Feb deliverable.'],
+  ['Zero guilt-aged threads.'],
+  ['No victory lap. Keep going.', 'trap'],
+  ['Draft Q2: max 2 bets.'],
+  ['8 weeks. Unlock final sprint.', 'pay'],
+  ['Compare screen time to Dec.'],
+  ['Keep 3 rules. Drop the rest.'],
+  ['Close every open promise.', 'boss'],
+  ['Sign the board. Rewired.', 'finish'],
+];
+
+/* ---------------- Dates ---------------- */
+const DAY_MS = 86400000;
+const utc = (y, m, d) => Date.UTC(y, m, d);
+const WARM_START = utc(2026, 11, 18);
+const DAY_ONE = utc(2027, 0, 1);
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/* Each page lists Monday-start weeks, from first to last, inclusive. */
+const PAGES = [
+  { first: utc(2026, 11, 14), last: utc(2027, 0, 31), zones: [0, 1, 2, 3] },
+  { first: utc(2027, 1, 1), last: utc(2027, 1, 28), zones: [3, 4], seal: true },
+];
+
+/* What a calendar date holds: a warm-up step, a numbered day, or nothing. */
+function slotOf(t) {
+  const warm = Math.round((t - WARM_START) / DAY_MS);
+  if (warm >= 0 && warm < 14) return { label: `W${warm + 1}`, text: WARM[warm], kind: 'warm', zone: ZONES[0] };
+  const day = Math.round((t - DAY_ONE) / DAY_MS) + 1;
+  if (day >= 1 && day <= 60) {
+    const [text, kind = 'day'] = DAYS[day - 1];
+    return { label: String(day), text, kind, zone: ZONES[Math.ceil(day / 15)] };
+  }
+  return null;
+}
+
+/* ---------------- Tokens: same shapes and colours as the board ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
+  n.append(...kids);
+  return n;
+};
+const node = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const GOLD = { fill: '#ffd23f', deep: '#d99a00', ink: '#6b4000' };
+const look = (kind, zone) => ({
+  pay: GOLD,
+  finish: GOLD,
+  boss: { fill: '#2a0f52', deep: '#12052b', ink: '#ffffff' },
+  trap: { fill: '#ff3d57', deep: '#b8001e', ink: '#ffffff' },
+}[kind] ?? { fill: zone.color, deep: zone.deep, ink: '#ffffff' });
+function shape(kind, r, attrs) {
+  if (kind === 'boss') return el('rect', { x: -r, y: -r, width: 2 * r, height: 2 * r, rx: r * 0.34, ...attrs });
+  if (kind === 'trap') {
+    const points = Array.from({ length: 24 }, (_, k) => {
+      const angle = (k / 24) * 2 * Math.PI - Math.PI / 2;
+      const radius = k % 2 ? r * 0.84 : r * 1.1;
+      return `${(radius * Math.cos(angle)).toFixed(2)},${(radius * Math.sin(angle)).toFixed(2)}`;
+    });
+    return el('polygon', { points: points.join(' '), 'stroke-linejoin': 'round', ...attrs });
+  }
+  if (kind === 'fork') {
+    const d = r * 1.24;
+    return el('polygon', { points: `0,${-d} ${d},0 0,${d} ${-d},0`, 'stroke-linejoin': 'round', ...attrs });
+  }
+  return el('circle', { r, ...attrs });
+}
+function token(kind, label, zone) {
+  const c = look(kind, zone);
+  const svg = el('svg', { viewBox: '-6 -6 12 12' });
+  svg.append(shape(kind, 4.7, { fill: c.fill }));
+  if (kind === 'pay' || kind === 'finish') svg.append(el('circle', { r: 3.6, fill: 'none', stroke: c.deep, 'stroke-width': 0.45 }));
+  if (kind === 'start') svg.append(el('circle', { r: 3.7, fill: 'none', stroke: '#fff', 'stroke-width': 0.5 }));
+  svg.append(el('text', {
+    'text-anchor': 'middle', dy: '0.36em', fill: c.ink, 'font-family': 'Fredoka, sans-serif', 'font-weight': 700,
+    'font-size': label.length > 2 ? 3.6 : 4.6,
+  }, label));
+  return svg;
+}
+
+/* ---------------- Build pages ---------------- */
+let week = 0;
+for (const sheet of document.querySelectorAll('.sheet')) {
+  const page = PAGES[Number(sheet.dataset.page)];
+  const trip = sheet.querySelector('.trip');
+  ZONES.forEach((zone, z) => {
+    const seg = node('i', page.zones.includes(z) ? '' : 'off');
+    seg.style.setProperty('--c', zone.color);
+    seg.style.flex = String(z === 0 ? 14 : 15);
+    trip.append(seg);
+  });
+
+  const grid = sheet.querySelector('.grid');
+  for (const name of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) grid.append(node('div', 'wd', name));
+  grid.append(node('div', 'wd end', 'Week'));
+
+  for (let monday = page.first; monday <= page.last; monday += 7 * DAY_MS) {
+    const dates = Array.from({ length: 7 }, (_, k) => monday + k * DAY_MS);
+    const lead = dates.findIndex((t) => slotOf(t));
+    if (lead > 0) {
+      // Empty lead-in days hold the pen rule and the tile key.
+      const key = node('div', 'key');
+      key.style.gridColumn = `span ${lead}`;
+      const legend = node('div', 'legend');
+      for (const [kind, label, name, zone] of [
+        ['warm', 'W1', 'Warm-up', ZONES[0]], ['day', '2', 'Day', ZONES[1]], ['pay', '7', 'Payday', ZONES[1]],
+        ['boss', '15', 'Boss', ZONES[1]], ['trap', '6', 'Trap', ZONES[1]], ['fork', '33', 'Fork', ZONES[3]],
+      ]) {
+        const item = node('span');
+        item.append(token(kind, label, zone), name);
+        legend.append(item);
+      }
+      key.append(legend);
+      grid.append(key);
+    }
+    for (const t of dates.slice(Math.max(lead, 0))) {
+      const slot = slotOf(t);
+      const date = new Date(t);
+      const cell = node('div', 'day');
+      cell.style.setProperty('--c', slot.zone.color);
+      const row = node('div', 'row');
+      const num = node('span', 'date');
+      const firstOfRun = date.getUTCDate() === 1 || t === WARM_START;
+      if (firstOfRun) num.append(node('small', '', MONTH[date.getUTCMonth()]));
+      num.append(String(date.getUTCDate()));
+      row.append(num, token(slot.kind, slot.label, slot.zone));
+      const mark = node('div', 'mark');
+      mark.append(node('i', 'box'), node('i', 'strike'));
+      cell.append(row, node('p', 'ch', slot.text), mark);
+      grid.append(cell);
+    }
+    week += 1;
+    const wk = node('div', 'wk', String(week));
+    wk.append(node('i', 'box'));
+    grid.append(wk);
+  }
+
+  if (page.seal) {
+    // Day 60 lands on Monday, Mar 1: the graduation seal closes the back.
+    const seal = node('div', 'seal');
+    const finish = token('finish', '60', ZONES[4]);
+    const body = node('div');
+    body.append(node('h2', '', 'Mar 1'));
+    const sign = node('div', 'sign');
+    sign.append(node('i', 'box'), node('i', 'line'));
+    body.append(sign);
+    seal.append(finish, body);
+    const total = node('div', 'total');
+    const days = node('strong');
+    days.append(node('i', 'blank'), 'of 60 days done');
+    const warm = node('span');
+    warm.append(node('i', 'blank'), 'of 14 warm-up days');
+    total.append(days, warm);
+    grid.append(seal, total);
+  }
+}
+</script>
+</body>
+</html>

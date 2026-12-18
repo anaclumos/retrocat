@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>60-Day Rewiring Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  /* A4 landscape, duplex. Front: the board, pure picture. Back: how to play and every day's move. */
+  @page { size: A4 landscape; margin: 0; }
+
+  :root {
+    --ink: #1f1235;
+    --ink-2: #4a3f5c;
+    --muted: #7c7189;
+    --line: #eee6f3;
+    --fun: "Fredoka", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif;
+    --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #fff; color: var(--ink); font-family: var(--sans); font-size: 8pt; line-height: 1.3; }
+
+  .sheet { width: 297mm; height: 210mm; position: relative; overflow: hidden; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+  #board { position: absolute; inset: 0; width: 297mm; height: 210mm; display: block; }
+  #board text { font-family: var(--fun); }
+
+  /* Back */
+  .back { padding: 11mm 12mm 11mm; display: flex; flex-direction: column; gap: 4.5mm; }
+  .play {
+    display: grid; grid-template-columns: 36mm repeat(4, 1fr); gap: 3mm; align-items: stretch;
+    padding: 4mm; border-radius: 5mm; background: linear-gradient(115deg, #ff9fd0 0%, #ffb0b8 50%, #ffcf8f 100%);
+  }
+  .play h2 { align-self: center; padding-left: 2mm; font-family: var(--fun); font-size: 20pt; font-weight: 700; line-height: 1; color: #fff; }
+  .card { display: grid; grid-template-columns: 9mm 1fr; gap: 2.6mm; align-items: center; padding: 3mm 3.2mm; border-radius: 3.5mm; background: #fff; }
+  .card svg { width: 9mm; height: 9mm; display: block; }
+  .card h3 { font-family: var(--fun); font-size: 11.5pt; font-weight: 600; line-height: 1.1; }
+  .card p { margin-top: 0.8mm; font-size: 8.4pt; color: var(--ink-2); }
+
+  .legend { display: flex; gap: 6mm; align-items: center; padding: 0 2mm; }
+  .legend span { display: inline-flex; align-items: center; gap: 1.6mm; font-size: 8.4pt; color: var(--ink-2); }
+  .legend svg { width: 5.4mm; height: 5.4mm; display: block; }
+
+  .zones { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4mm; }
+  .zone { display: grid; grid-template-rows: auto 1fr; gap: 1.6mm; min-height: 0; }
+  .zone header { display: flex; justify-content: space-between; align-items: baseline; padding: 2.2mm 3mm; border-radius: 3mm; background: var(--c); color: #fff; }
+  .zone h3 { font-family: var(--fun); font-size: 12.5pt; font-weight: 600; line-height: 1.1; }
+  .zone header span { font-size: 7.6pt; font-weight: 500; opacity: 0.92; }
+  .zone ol { list-style: none; display: grid; grid-template-rows: repeat(15, 1fr); min-height: 0; }
+  .zone li { display: grid; grid-template-columns: 5.4mm 1fr; gap: 2mm; align-items: center; padding: 0 1mm; border-bottom: 0.75px solid var(--line); font-size: 7.9pt; text-wrap: pretty; }
+  .zone li svg { width: 5.4mm; height: 5.4mm; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ============ FRONT: THE BOARD ============ -->
+<section class="sheet">
+  <svg id="board" viewBox="0 0 297 210" aria-label="60-day rewiring board"></svg>
+</section>
+
+<!-- ============ BACK: HOW TO PLAY + EVERY DAY ============ -->
+<section class="sheet back">
+  <div class="play">
+    <h2>How to play</h2>
+    <article class="card"><svg data-token="day"></svg><div><h3>Every day</h3><p>Do today's tile. Move one space.</p></div></article>
+    <article class="card"><svg data-token="boss"></svg><div><h3>Boss</h3><p>Proof only: sent, shipped, or logged.</p></div></article>
+    <article class="card"><svg data-token="pay"></svg><div><h3>Payday</h3><p>Check the box, then spin the reward.</p></div></article>
+    <article class="card"><svg data-token="reset"></svg><div><h3>Reset</h3><p>Missed a day? 10m redo tomorrow.</p></div></article>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="zones" id="zones"></div>
+</section>
+
+<script>
+/* ---------------- Content: shared 1:1 with the calendar ---------------- */
+const ZONES = [
+  { name: 'Warm-up', dates: 'Dec 18 to 31', color: '#38bdf8', deep: '#0369a1' },
+  { name: 'Detox', dates: 'Jan 1 to 15', color: '#ff4fa3', deep: '#be185d' },
+  { name: 'Rhythm', dates: 'Jan 16 to 30', color: '#8b5cf6', deep: '#5b21b6' },
+  { name: 'Ship', dates: 'Jan 31 to Feb 14', color: '#22c55e', deep: '#15803d' },
+  { name: 'Identity', dates: 'Feb 15 to Mar 1', color: '#ff8a3d', deep: '#c2410c' },
+];
+const WARM = [
+  'List 3 things you quit.',
+  'Delete 1 app you never open.',
+  'Lights out by midnight.',
+  '10m walk, phone in pocket.',
+  'Clear your desktop.',
+  'Mute 5 group chats.',
+  '25m focus, timer on.',
+  'Phone away at dinner.',
+  'List every open promise.',
+  'Plan tomorrow on paper.',
+  'Archive 50 old emails.',
+  'Tell 1 person the plan.',
+  'Pick your 1 list app.',
+  'Pin this board up.',
+];
+const DAYS = [
+  ['Kill old boards. Keep 1 list.', 'start'],
+  ['Charge phone outside bedroom.'],
+  ['Answer 3 oldest guilt DMs.'],
+  ['45m deep work before Slack.'],
+  ['Ship 1 ugly thing by noon.'],
+  ['No new apps. No config.', 'trap'],
+  ['7 days. Claim a coffee.', 'pay'],
+  ['15m inbox: reply or archive.'],
+  ['Say no once. No "maybe later".'],
+  ['20m walk. Post nothing.'],
+  ['Book two 2h focus blocks.'],
+  ['Finish or kill 1 open loop.'],
+  ['Inbox under 15. No bankruptcy.'],
+  ['2 weeks. Dinner out.', 'pay'],
+  ['Show 14 checks. Blocker or 10m cap.', 'boss'],
+  ['Run your lane rule all day.'],
+  ['10m Sunday reset. Pick 3.'],
+  ['No grand plans. Top 3 only.', 'trap'],
+  ['Cut 1 scope in half.'],
+  ['Lanes merge. Log what stuck.'],
+  ['3 weeks. Movie night.', 'pay'],
+  ['Reply same day, by 6 PM.'],
+  ['90m with one tab open.'],
+  ['Keep every "EOD" promise.'],
+  ["Double today's estimate."],
+  ['Thank 1 person. No ask.'],
+  ['Screens off at 11 PM.'],
+  ['Tell a friend 1 goal is dead.'],
+  ['Freeze scope for day 30.'],
+  ['Publish an ugly v1.', 'boss'],
+  ['Tally January honestly.'],
+  ['Create 60m before any feed.'],
+  ['Pick a lane: quiet or public.', 'fork'],
+  ['Send the hardest email first.'],
+  ['5 weeks. Afternoon off.', 'pay'],
+  ['Ship v1.1. No rewrite.'],
+  ['Lanes merge. Ask 1 user.'],
+  ['Two 60m blocks, phone away.'],
+  ['Cancel 1 useless meeting.'],
+  ['Park shiny ideas in Icebox.', 'trap'],
+  ['2-minute rule on every ask.'],
+  ['6 weeks. Buy 1 book.', 'pay'],
+  ['30m boring workout. No pics.'],
+  ['Unsubscribe from 15 things.'],
+  ['Prove 7 days, zero misses.', 'boss'],
+  ['First hour: no news, no feeds.'],
+  ['Promise late, deliver early.'],
+  ['Share 1 lesson in 150 words.'],
+  ['7 weeks. Celebrate quietly.', 'pay'],
+  ['Reread the Failure Resume.'],
+  ['Call 2 drifted friends.'],
+  ['Finish the Feb deliverable.'],
+  ['Zero guilt-aged threads.'],
+  ['No victory lap. Keep going.', 'trap'],
+  ['Draft Q2: max 2 bets.'],
+  ['8 weeks. Unlock final sprint.', 'pay'],
+  ['Compare screen time to Dec.'],
+  ['Keep 3 rules. Drop the rest.'],
+  ['Close every open promise.', 'boss'],
+  ['Sign the board. Rewired.', 'finish'],
+];
+const zoneOfDay = (day) => ZONES[Math.ceil(day / 15)];
+
+/* ---------------- Drawing helpers ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
+  n.append(...kids);
+  return n;
+};
+const node = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const GOLD = { fill: '#ffd23f', deep: '#d99a00', ink: '#6b4000' };
+const look = (kind, zone) => ({
+  pay: GOLD,
+  finish: GOLD,
+  boss: { fill: '#2a0f52', deep: '#12052b', ink: '#ffffff' },
+  trap: { fill: '#ff3d57', deep: '#b8001e', ink: '#ffffff' },
+}[kind] ?? { fill: zone.color, deep: zone.deep, ink: '#ffffff' });
+
+/* Tile silhouettes, centred on 0,0. Shape alone tells the kind apart in black and white. */
+function shape(kind, r, attrs) {
+  if (kind === 'boss') return el('rect', { x: -r, y: -r, width: 2 * r, height: 2 * r, rx: r * 0.34, ...attrs });
+  if (kind === 'trap') {
+    const points = Array.from({ length: 24 }, (_, k) => {
+      const angle = (k / 24) * 2 * Math.PI - Math.PI / 2;
+      const radius = k % 2 ? r * 0.84 : r * 1.1;
+      return `${(radius * Math.cos(angle)).toFixed(2)},${(radius * Math.sin(angle)).toFixed(2)}`;
+    });
+    return el('polygon', { points: points.join(' '), 'stroke-linejoin': 'round', ...attrs });
+  }
+  if (kind === 'fork') {
+    const d = r * 1.24;
+    return el('polygon', { points: `0,${-d} ${d},0 0,${d} ${-d},0`, 'stroke-linejoin': 'round', ...attrs });
+  }
+  return el('circle', { r, ...attrs });
+}
+const crown = (y, s = 1) => el('path', {
+  d: 'M-2.6 0 L-2.6 -2.4 L-1.3 -1.1 L0 -2.9 L1.3 -1.1 L2.6 -2.4 L2.6 0 Z',
+  transform: `translate(0 ${y}) scale(${s})`, fill: '#ffd23f', stroke: '#fff', 'stroke-width': 0.5, 'stroke-linejoin': 'round',
+});
+
+/* A flat token for print lists: 12 x 12 units, used at 5 to 9 mm. */
+function token(kind, label, zone) {
+  const svg = el('svg', { viewBox: '-6 -6 12 12' });
+  if (kind === 'reset') {
+    svg.append(el('circle', { r: 5, fill: '#f1ecf7' }));
+    svg.append(el('path', { d: 'M2.6 -1.4 A2.9 2.9 0 1 0 2.4 1.9', fill: 'none', stroke: '#5b21b6', 'stroke-width': 0.9, 'stroke-linecap': 'round' }));
+    svg.append(el('path', { d: 'M3.6 -2.9 L2.8 -0.9 L1 -1.9', fill: 'none', stroke: '#5b21b6', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    return svg;
+  }
+  const c = look(kind, zone);
+  svg.append(shape(kind, 4.7, { fill: c.fill }));
+  if (kind === 'pay' || kind === 'finish') svg.append(el('circle', { r: 3.6, fill: 'none', stroke: c.deep, 'stroke-width': 0.45 }));
+  if (kind === 'start') svg.append(el('circle', { r: 3.7, fill: 'none', stroke: '#fff', 'stroke-width': 0.5 }));
+  if (label) {
+    svg.append(el('text', {
+      'text-anchor': 'middle', dy: '0.36em', fill: c.ink, 'font-family': 'Fredoka, sans-serif', 'font-weight': 700,
+      'font-size': label.length > 2 ? 3.7 : 4.6,
+    }, label));
+  }
+  return svg;
+}
+
+/* ---------------- Front: the board ---------------- */
+const board = document.getElementById('board');
+const defs = el('defs');
+const sky = el('linearGradient', { id: 'sky', x1: 0, y1: 0, x2: 1, y2: 1 });
+sky.append(el('stop', { offset: 0, 'stop-color': '#ff9fd0' }), el('stop', { offset: 0.55, 'stop-color': '#ffb3b0' }), el('stop', { offset: 1, 'stop-color': '#ffd08a' }));
+defs.append(sky);
+board.append(defs, el('rect', { width: 297, height: 210, fill: 'url(#sky)' }));
+
+const layer = (name) => board.appendChild(el('g', { id: name }));
+const decor = layer('decor');
+const roads = layer('roads');
+const tiles = layer('tiles');
+const marks = layer('marks');
+
+// Sky decor: sun, clouds, sparkles.
+decor.append(el('circle', { cx: 206, cy: 27, r: 17, fill: '#fff3a6' }));
+decor.append(el('circle', { cx: 206, cy: 27, r: 12.5, fill: '#ffe76b' }));
+function cloud(x, y, s) {
+  const g = el('g', { transform: `translate(${x} ${y}) scale(${s})` });
+  const puffs = [[-7, 0, 4.2], [-2, -2.8, 5.6], [4, -1.2, 4.6], [8.2, 0.8, 3.2]];
+  for (const [fill, dy] of [['#ffc2dd', 1.3], ['#ffffff', 0]]) {
+    const part = el('g', { transform: `translate(0 ${dy})`, fill });
+    for (const [cx, cy, r] of puffs) part.append(el('circle', { cx, cy, r }));
+    part.append(el('rect', { x: -11, y: -0.4, width: 22.4, height: 4.4, rx: 2.2 }));
+    g.append(part);
+  }
+  return g;
+}
+decor.append(cloud(190, 38, 0.9), cloud(150, 14, 0.62), cloud(40, 201, 0.85), cloud(232, 203, 0.7));
+const sparkle = (x, y, s) => el('path', {
+  d: `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`, fill: '#fff',
+});
+for (const [x, y, s] of [[124, 69.5, 2.2], [214, 100.5, 1.8], [64, 133, 2], [250, 162.5, 2.2], [140, 162.5, 1.5], [176, 69.5, 1.4], [100, 196, 1.8], [168, 30, 1.6]]) {
+  decor.append(sparkle(x, y, s));
+}
+
+// Road layout: five rows that snake down the page. Slot s sits at slotX(s).
+const ROW_Y = [54, 85, 116, 147, 178];
+const [XL, XR, TURN, LANE] = [34, 263, 15.5, 7.5];
+const slotX = (s) => 44 + s * 14.93;
+const f = (n) => Number(n.toFixed(2));
+const arc = (y, sweep, x) => `A${TURN} ${TURN} 0 0 ${sweep} ${x} ${y + 2 * TURN}`;
+const lane = (x0, x1, y, dy, dir) => {
+  const [a, b] = [x0 + dir * 9, x1 - dir * 9];
+  return `M${f(x0)} ${y} C${f(x0 + dir * 5)} ${y} ${f(x0 + dir * 5)} ${y + dy} ${f(a)} ${y + dy} H${f(b)} C${f(x1 - dir * 5)} ${y + dy} ${f(x1 - dir * 5)} ${y} ${f(x1)} ${y}`;
+};
+const [y0, y1, y2, y3, y4] = ROW_Y;
+const MAIN = [
+  `M22 ${y0} H${XR} ${arc(y0, 1, XR)} H${XL} ${arc(y1, 0, XL)}`,
+  `M${f(slotX(4))} ${y2} H${XR} ${arc(y2, 1, XR)} H${f(slotX(12))}`,
+  `M${f(slotX(8))} ${y3} H${XL} ${arc(y3, 0, XL)} H${f(slotX(14) + 8)}`,
+];
+const LANES = [
+  lane(XL, slotX(4), y2, -LANE, 1), lane(XL, slotX(4), y2, LANE, 1),
+  lane(slotX(12), slotX(8), y3, -LANE, -1), lane(slotX(12), slotX(8), y3, LANE, -1),
+];
+for (const [paths, width] of [[MAIN, 12], [LANES, 10]]) {
+  for (const d of paths) roads.append(el('path', { d, fill: 'none', stroke: '#e0559c', 'stroke-width': width, 'stroke-linecap': 'round', transform: 'translate(0 1.6)' }));
+}
+for (const [paths, width] of [[MAIN, 12], [LANES, 10]]) {
+  for (const d of paths) roads.append(el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': width, 'stroke-linecap': 'round' }));
+}
+for (const d of [...MAIN, ...LANES]) {
+  roads.append(el('path', { d, fill: 'none', stroke: '#ffd3ea', 'stroke-width': 0.7, 'stroke-dasharray': '2 2.4', 'stroke-linecap': 'round' }));
+}
+
+// Tiles. Each entry: label, zone, kind, x, y.
+const placed = [];
+WARM.forEach((_, k) => placed.push([`W${k + 1}`, ZONES[0], 'warm', slotX(k + 1), y0]));
+for (let day = 1; day <= 60; day++) {
+  const [, kind] = DAYS[day - 1];
+  const at = (x, y) => placed.push([String(day), zoneOfDay(day), kind, x, y]);
+  if (day <= 15) at(slotX(15 - day), y1);
+  else if (day <= 19) { at(slotX(day - 16), y2 - LANE); at(slotX(day - 16), y2 + LANE); }
+  else if (day <= 30) at(slotX(day - 16), y2);
+  else if (day <= 33) at(slotX(45 - day), y3);
+  else if (day <= 36) { at(slotX(45 - day), y3 - LANE); at(slotX(45 - day), y3 + LANE); }
+  else if (day <= 45) at(slotX(45 - day), y3);
+  else at(slotX(day - 46), y4);
+}
+const RADIUS = { boss: 5.9, start: 6.2, finish: 7.4 };
+for (const [label, zone, kind, x, y] of placed) {
+  const r = RADIUS[kind] ?? 5.4;
+  const c = look(kind, zone);
+  const g = el('g', { transform: `translate(${f(x)} ${y})` });
+  g.append(el('g', { transform: 'translate(0 1.3)' }, shape(kind, r + 0.35, { fill: c.deep })));
+  g.append(shape(kind, r, { fill: c.fill, stroke: '#fff', 'stroke-width': 0.7 }));
+  if (kind === 'pay' || kind === 'finish') g.append(el('circle', { r: r * 0.74, fill: 'none', stroke: c.deep, 'stroke-width': 0.4 }));
+  if (kind === 'start') g.append(el('circle', { r: r * 0.78, fill: 'none', stroke: '#fff', 'stroke-width': 0.5 }));
+  g.append(el('ellipse', { cx: -r * 0.3, cy: -r * 0.52, rx: r * 0.42, ry: r * 0.19, fill: '#fff', opacity: 0.42, transform: `rotate(-24 ${-r * 0.3} ${-r * 0.52})` }));
+  g.append(el('text', { 'text-anchor': 'middle', dy: '0.36em', fill: c.ink, 'font-weight': 700, 'font-size': label.length > 2 ? r * 0.78 : r * 1.02 }, label));
+  if (kind === 'boss') g.append(crown(-r + 0.2, 0.95));
+  tiles.append(g);
+}
+
+// Player car at the start of the warm-up road.
+function car(x, y) {
+  const g = el('g', { transform: `translate(${x} ${y}) scale(1.15)` });
+  g.append(el('path', {
+    d: 'M-6 1.6 Q-6.2 -1.4 -3.8 -1.6 L-2.6 -4.2 Q-2.2 -4.9 -1.2 -4.9 L2.2 -4.9 Q3.1 -4.9 3.6 -4.1 L5 -1.6 Q6.4 -1.3 6.4 0.4 L6.4 1.6 Q6.4 2.4 5.6 2.4 L-5.2 2.4 Q-6 2.4 -6 1.6 Z',
+    fill: '#ff3d7f', stroke: '#fff', 'stroke-width': 0.6, 'stroke-linejoin': 'round',
+  }));
+  g.append(el('path', { d: 'M-2 -1.7 L-1.1 -4 L0.4 -4 L0.4 -1.7 Z M1.2 -1.7 L1.2 -4 L2.3 -4 L3.6 -1.7 Z', fill: '#bfe9ff' }));
+  g.append(el('circle', { cx: 6, cy: 0.1, r: 0.55, fill: '#ffd23f' }));
+  for (const wx of [-3.4, 3.6]) {
+    g.append(el('circle', { cx: wx, cy: 2.5, r: 1.6, fill: '#2a0f52', stroke: '#fff', 'stroke-width': 0.5 }));
+    g.append(el('circle', { cx: wx, cy: 2.5, r: 0.55, fill: '#fff' }));
+  }
+  return g;
+}
+marks.append(car(29, y0 - 1.4));
+
+// Trophy where the road ends.
+function trophy(x, y) {
+  const g = el('g', { transform: `translate(${x} ${y}) scale(1.35)` });
+  for (const side of [-1, 1]) {
+    g.append(el('path', { d: `M${side * 4} -11.6 Q${side * 6.6} -11.6 ${side * 6.1} -9 Q${side * 5.7} -7.3 ${side * 3.6} -7.6`, fill: 'none', stroke: '#d99a00', 'stroke-width': 0.9, 'stroke-linecap': 'round' }));
+  }
+  g.append(el('path', { d: 'M-4.2 -13.2 H4.2 V-10.2 Q4.2 -5.8 0 -5 Q-4.2 -5.8 -4.2 -10.2 Z', fill: '#ffd23f', stroke: '#fff', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }));
+  g.append(el('rect', { x: -0.8, y: -5.3, width: 1.6, height: 2.6, fill: '#d99a00' }));
+  g.append(el('rect', { x: -3.6, y: -2.9, width: 7.2, height: 2.9, rx: 0.7, fill: '#2a0f52', stroke: '#fff', 'stroke-width': 0.5 }));
+  g.append(el('ellipse', { cx: -1.6, cy: -11, rx: 1.1, ry: 0.5, fill: '#fff', opacity: 0.6 }));
+  return g;
+}
+marks.append(trophy(277, y4 + 7));
+
+// Labels: stickers for zones, small text for lanes and landmarks.
+function sticker(x, y, zone, tilt) {
+  const g = el('g', { transform: `translate(${x} ${y}) rotate(${tilt})` });
+  g.append(el('rect', { x: -13, y: -5.2, width: 26, height: 11, rx: 3, fill: zone.deep, transform: 'translate(0 1.2)' }));
+  g.append(el('rect', { x: -13, y: -5.2, width: 26, height: 11, rx: 3, fill: zone.color, stroke: '#fff', 'stroke-width': 0.9 }));
+  g.append(el('text', { 'text-anchor': 'middle', y: 0.6, fill: '#fff', 'font-size': 4, 'font-weight': 700 }, zone.name));
+  g.append(el('text', { 'text-anchor': 'middle', y: 4.2, fill: '#fff', 'font-size': 2.5, 'font-weight': 500 }, zone.dates));
+  return g;
+}
+marks.append(
+  sticker(30, 40.5, ZONES[0], -5),
+  sticker(279, 69.5, ZONES[1], 5),
+  sticker(20, 100.5, ZONES[2], -5),
+  sticker(279, 131.5, ZONES[3], 5),
+  sticker(20, 162.5, ZONES[4], -5),
+);
+const tag = (x, y, text, color, size = 3.1) => el('text', {
+  x, y, 'text-anchor': 'middle', fill: color, 'font-size': size, 'font-weight': 600,
+  stroke: '#fff', 'stroke-width': 0.9, 'paint-order': 'stroke', 'stroke-linejoin': 'round',
+}, text);
+const mid = (a, b) => f((slotX(a) + slotX(b)) / 2);
+marks.append(
+  tag(mid(0, 3), y2 - LANE - 7.6, 'Strict', ZONES[2].deep),
+  tag(mid(0, 3), y2 + LANE + 9.6, 'Gentle', ZONES[2].deep),
+  tag(mid(9, 11), y3 - LANE - 7.6, 'Quiet', ZONES[3].deep),
+  tag(mid(9, 11), y3 + LANE + 9.6, 'Public', ZONES[3].deep),
+);
+
+// Header: title and the payday spinner.
+const title = el('g');
+title.append(el('text', { x: 14.8, y: 25.2, fill: '#be185d', 'font-size': 11, 'font-weight': 700 }, '60-day rewiring board'));
+title.append(el('text', { x: 14, y: 24.2, fill: '#fff', 'font-size': 11, 'font-weight': 700 }, '60-day rewiring board'));
+marks.append(title);
+
+function spinner(cx, cy, r) {
+  const g = el('g', { transform: `translate(${cx} ${cy})` });
+  const colors = ['#ff4fa3', '#8b5cf6', '#38bdf8', '#22c55e', '#ffd23f', '#ff8a3d'];
+  g.append(el('circle', { cy: 1.4, r: r + 0.9, fill: '#e0559c' }));
+  g.append(el('circle', { r: r + 0.9, fill: '#fff' }));
+  for (let k = 0; k < 10; k++) {
+    const [a0, a1] = [k, k + 1].map((n) => (n / 10) * 2 * Math.PI - Math.PI / 2);
+    const p = (a) => `${f(r * Math.cos(a))} ${f(r * Math.sin(a))}`;
+    g.append(el('path', { d: `M0 0 L${p(a0)} A${r} ${r} 0 0 1 ${p(a1)} Z`, fill: colors[k % colors.length], stroke: '#fff', 'stroke-width': 0.4 }));
+    const am = (a0 + a1) / 2;
+    g.append(el('text', {
+      x: f(r * 0.7 * Math.cos(am)), y: f(r * 0.7 * Math.sin(am)), dy: '0.36em', 'text-anchor': 'middle',
+      fill: k % colors.length === 4 ? '#6b4000' : '#fff', 'font-size': 3, 'font-weight': 700,
+    }, String(k + 1)));
+  }
+  g.append(el('path', { d: `M0 ${-r + 3.4} L-1.6 -1 L1.6 -1 Z`, fill: '#2a0f52', stroke: '#fff', 'stroke-width': 0.5, 'stroke-linejoin': 'round', transform: 'rotate(36)' }));
+  g.append(el('circle', { r: 2.2, fill: '#fff', stroke: '#2a0f52', 'stroke-width': 0.6 }));
+  return g;
+}
+marks.append(spinner(268, 24.5, 13));
+
+/* ---------------- Back: legend and every day ---------------- */
+const SAMPLE = ZONES[1];
+for (const svg of document.querySelectorAll('[data-token]')) {
+  const kind = svg.dataset.token;
+  const made = token(kind, kind === 'day' ? '1' : kind === 'boss' ? '15' : kind === 'pay' ? '7' : '', SAMPLE);
+  svg.setAttribute('viewBox', made.getAttribute('viewBox'));
+  svg.append(...made.childNodes);
+}
+const legend = document.getElementById('legend');
+for (const [kind, label, name, zone] of [
+  ['warm', 'W1', 'Warm-up', ZONES[0]], ['day', '2', 'Day', SAMPLE], ['pay', '7', 'Payday', SAMPLE], ['boss', '15', 'Boss', SAMPLE],
+  ['trap', '6', 'Trap', SAMPLE], ['fork', '33', 'Fork', ZONES[3]], ['finish', '60', 'Finish', ZONES[4]],
+]) {
+  const item = node('span');
+  item.append(token(kind, label, zone), name);
+  legend.append(item);
+}
+
+const zones = document.getElementById('zones');
+ZONES.forEach((zone, z) => {
+  const col = node('div', 'zone');
+  col.style.setProperty('--c', zone.color);
+  const head = node('header');
+  head.append(node('h3', '', zone.name), node('span', '', zone.dates));
+  const list = node('ol');
+  const rows = z === 0
+    ? WARM.map((text, k) => [`W${k + 1}`, text, 'warm'])
+    : DAYS.slice((z - 1) * 15, z * 15).map(([text, kind], k) => [String((z - 1) * 15 + k + 1), text, kind]);
+  for (const [label, text, kind] of rows) {
+    const li = node('li');
+    li.append(token(kind, label, zone), text);
+    list.append(li);
+  }
+  col.append(head, list);
+  zones.append(col);
+});
+</script>
+</body>
+</html>

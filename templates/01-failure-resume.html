@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Failure Resume</title>
+<style>
+  /* A4 portrait, duplex. Front: the resume. Back: the deal sheet. Played straight, banker style. */
+  @page { size: A4 portrait; margin: 0; }
+
+  :root {
+    --navy: #1f3864;
+    --red: #c00000;
+    --grey: #595959;
+    --rule: #000;
+    --zebra: #f2f2f2;
+    --serif: "Times New Roman", Times, serif;
+    --chart: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #fff; color: #000; font-family: var(--serif); font-size: 11pt; line-height: 1.32; }
+  q { quotes: '"' '"'; }
+
+  .sheet { margin: 0; width: 210mm; height: 297mm; padding: 15mm 17mm 13mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+
+  header { text-align: center; }
+  h1 { font-size: 20pt; font-weight: 700; letter-spacing: 0.01em; }
+  .contact { margin-top: 1.2mm; font-size: 10.5pt; }
+
+  section { margin-top: 7mm; }
+  h2 { font-size: 11.5pt; font-weight: 700; padding-bottom: 0.5mm; border-bottom: 1px solid var(--rule); margin-bottom: 1.8mm; }
+
+  .item + .item { margin-top: 4.2mm; }
+  .line { display: flex; justify-content: space-between; gap: 6mm; }
+  .line > :last-child { text-align: right; white-space: nowrap; }
+  .line i { font-style: italic; }
+  ul { padding-left: 5.2mm; margin-top: 0.8mm; }
+  li { margin-top: 0.5mm; padding-left: 0.6mm; }
+  li b { font-weight: 700; }
+  .exit { color: var(--red); }
+  .skills p + p { margin-top: 1mm; }
+
+  /* Back: deal sheet */
+  .exhibit h3 { font-size: 11pt; font-weight: 700; }
+  #decay { display: block; width: 100%; margin-top: 3mm; font-family: var(--chart); }
+  #decay .grid { stroke: #d9d9d9; stroke-width: 0.2; }
+  #decay .axis { stroke: #000; stroke-width: 0.25; }
+  #decay .bar { fill: var(--navy); }
+  #decay .bar.sun { fill: var(--red); }
+  #decay text { font-size: 2.5px; fill: #404040; }
+  #decay .wk { font-size: 2.7px; fill: #000; font-weight: 700; }
+  #decay .call { font-size: 2.9px; fill: var(--red); font-weight: 700; }
+  #decay .lead { stroke: var(--red); stroke-width: 0.25; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 1.6mm; font-size: 10.5pt; }
+  th { background: var(--navy); color: #fff; font-weight: 700; text-align: left; padding: 1.2mm 2mm; }
+  td { padding: 1.3mm 2mm; border-bottom: 0.5px solid #bfbfbf; }
+  tbody tr:nth-child(even) td { background: var(--zebra); }
+  th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+  td:last-child { color: var(--red); font-weight: 700; }
+
+  .tombs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 2mm; }
+  .tomb { border: 1.5px solid var(--navy); padding: 4mm 3mm; text-align: center; }
+  .tomb b { display: block; font-size: 11.5pt; }
+  .tomb strong { display: block; margin: 1.4mm 0 0.6mm; font-size: 20pt; color: var(--navy); line-height: 1; }
+  .tomb i { display: block; font-size: 10pt; }
+  .tomb span { display: block; margin-top: 2.2mm; padding-top: 1.6mm; border-top: 0.5px solid #bfbfbf; font-size: 9.5pt; color: var(--red); }
+
+  .refs li { list-style: none; display: flex; justify-content: space-between; gap: 6mm; padding: 1.2mm 0; }
+  .refs li + li { border-top: 0.5px solid #d9d9d9; }
+  .refs ul { padding: 0; }
+  .refs span { font-style: italic; white-space: nowrap; color: var(--grey); }
+</style>
+</head>
+<body>
+
+<!-- ============ FRONT: RESUME ============ -->
+<section class="sheet">
+  <header>
+    <h1>Alex Mercer</h1>
+    <p class="contact">San Francisco, CA | (555) 010-2026 | alex@example.com | linkedin.com/in/visionary-starter</p>
+  </header>
+
+  <section>
+    <h2>Education</h2>
+    <div class="item">
+      <div class="line"><b>Sunday Night Planning Institute</b><span>San Francisco, CA</span></div>
+      <div class="line"><i>B.S. in Starting Things, minor in Rebranding Old Projects</i><i>Expected: never</i></div>
+      <ul>
+        <li><b>GPA:</b> 0/6 (Q1 resolutions still alive)</li>
+        <li><b>Honors:</b> 11 half-built systems; 47 drafts never posted; kept 17% of "EOD" promises</li>
+        <li><b>Coursework:</b> Advanced Notion; Productivity YouTube (audited); Intro to Follow-Through (withdrew)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Professional Experience</h2>
+    <div class="item">
+      <div class="line"><b>Second Brain 4.0</b><span>Jan 4 to Jan 13, 2026</span></div>
+      <div class="line"><i>Founder and Chief Systems Architect</i><i class="exit">Exit: admin paralysis, 9 days</i></div>
+      <ul>
+        <li><b>Vision:</b> architected one synced life OS so nothing would ever slip again</li>
+        <li><b>Outcome:</b> stood up 19 databases over 26 setup hours to manage 4 tasks</li>
+        <li><b>Autopsy:</b> shipped a weekly review dashboard; conducted 0 weekly reviews</li>
+      </ul>
+    </div>
+    <div class="item">
+      <div class="line"><b>5:30 AM Monk Mode</b><span>Mar 1 to Mar 11, 2026</span></div>
+      <div class="line"><i>Head of Dawn Operations</i><i class="exit">Exit: lost to the alarm clock, 10 days</i></div>
+      <ul>
+        <li><b>Vision:</b> dawn runs, zero caffeine, and a sub-3:30 marathon</li>
+        <li><b>Outcome:</b> logged 3 runs and 4 selfies; acquired $380 of coffee-walk shoes</li>
+        <li><b>Autopsy:</b> bought the identity, then skipped every rainy Tuesday</li>
+      </ul>
+    </div>
+    <div class="item">
+      <div class="line"><b>Project Mercury</b><span>May 16 to Jun 8, 2026</span></div>
+      <div class="line"><i>Solo Founder and CEO (pre-revenue, pre-product, pre-weekend)</i><i class="exit">Exit: scope creep, 23 days</i></div>
+      <ul>
+        <li><b>Vision:</b> ship a tiny SaaS in one weekend</li>
+        <li><b>Outcome:</b> rewrote auth twice; built billing infrastructure for 0 customers</li>
+        <li><b>Autopsy:</b> hid behind clean architecture until the deal quietly died</li>
+      </ul>
+    </div>
+    <div class="item">
+      <div class="line"><b>Inbox Zero Charter</b><span>Sep 2 to Sep 18, 2026</span></div>
+      <div class="line"><i>Managing Director, Correspondence</i><i class="exit">Exit: avoidance loop, 16 days</i></div>
+      <ul>
+        <li><b>Vision:</b> every reply within 24 hours, forever</li>
+        <li><b>Outcome:</b> grew assets under mismanagement to 612 unread; 9 counterparties waiting 14+ days</li>
+        <li><b>Autopsy:</b> 2-minute replies compounded into 3-week guilt</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Leadership</h2>
+    <div class="item">
+      <div class="line"><b>Sunday Night Strategy Committee</b><span>2019 to present</span></div>
+      <div class="line"><i>Chair and sole member</i><i>52 meetings, 0 action items</i></div>
+    </div>
+    <div class="item">
+      <div class="line"><b>Productivity Podcast Listeners Society</b><span>2021 to present</span></div>
+      <div class="line"><i>Senior member</i><i>400 hours at 2x speed, 0 habits</i></div>
+    </div>
+  </section>
+
+  <section class="skills">
+    <h2>Skills, Activities and Interests</h2>
+    <p><b>Technical:</b> Excel (Ctrl+Z only); Notion (19 databases); Pomodoro (1 of 4 completed)</p>
+    <p><b>Certifications:</b> Certified Starter; Level I Follow-Through candidate (did not sit)</p>
+    <p><b>Interests:</b> keyboard switch benchmarking, buying domains, planning at 11:40 PM on Sundays, circling back</p>
+  </section>
+</section>
+
+<!-- ============ BACK: DEAL SHEET ============ -->
+<section class="sheet">
+  <header>
+    <h1>Alex Mercer</h1>
+  </header>
+
+  <section class="exhibit">
+    <h2>Exhibit 1: Ambition vs. Execution</h2>
+    <svg id="decay" viewBox="0 0 176 74" aria-label="Plan still alive per day over 4 weeks"></svg>
+  </section>
+
+  <section class="exhibit">
+    <h2>Exhibit 2: Diligence Findings</h2>
+    <table>
+      <thead><tr><th>Claimed skill</th><th>Observed behavior</th><th>Receipt</th></tr></thead>
+      <tbody>
+        <tr><td>Strategic prioritization</td><td>Alphabetized bookmarks while Q3 slipped</td><td>6 days late</td></tr>
+        <tr><td>Deep focus</td><td>Time from opening a doc to checking Slack</td><td>4m 12s</td></tr>
+        <tr><td>Realistic scoping</td><td>"Quick 2-hour script", four times</td><td>19h each</td></tr>
+        <tr><td>Clear communication</td><td>"Will send EOD!" typed 23 times</td><td>17% kept</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="exhibit">
+    <h2>Exhibit 3: Withdrawn Deals</h2>
+    <div class="tombs">
+      <div class="tomb"><b>Weekly Substack</b><strong>$0</strong><i>Content launch</i><i>1 of 52 posts delivered</i><span>Withdrawn, Feb 2026</span></div>
+      <div class="tomb"><b>Meal Prep Era</b><strong>$0</strong><i>Kitchen restructuring</i><i>41 DoorDash orders</i><span>Withdrawn, week 2</span></div>
+      <div class="tomb"><b>Phone-Free Bedroom</b><strong>$0</strong><i>Sleep hygiene IPO</i><i>Phone in bed by 1:15 AM</i><span>Withdrawn after 36 hours</span></div>
+    </div>
+  </section>
+
+  <section class="refs">
+    <h2>References</h2>
+    <ul>
+      <li><q>Crazy week, circling back tomorrow!</q><span>Cited 38 times</span></li>
+      <li><q>I just need to clean up my setup first.</q><span>Q1, Q2, and Q4</span></li>
+      <li><q>Benchmarking keyboard switches is research.</q><span>Every night before a deadline</span></li>
+    </ul>
+  </section>
+</section>
+
+<script>
+/* Exhibit 1: 4 weeks, Sunday first. Each bar is the share of that week's plan still alive. */
+const WEEKS = [
+  [100, 64, 30, 7, 4, 3, 1],
+  [96, 58, 26, 5, 3, 2, 1],
+  [100, 70, 24, 6, 4, 2, 1],
+  [94, 55, 22, 6, 2, 2, 1],
+];
+const DAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
+  n.append(...kids);
+  return n;
+};
+
+const svg = document.getElementById('decay');
+const [left, right, ceiling, base] = [9, 175, 4, 62];
+const yOf = (value) => base - (value / 100) * (base - ceiling);
+for (const tick of [0, 25, 50, 75, 100]) {
+  svg.append(el('line', { class: tick ? 'grid' : 'axis', x1: left, x2: right, y1: yOf(tick), y2: yOf(tick) }));
+  svg.append(el('text', { x: left - 1.6, y: yOf(tick) + 0.9, 'text-anchor': 'end' }, String(tick)));
+}
+
+const groupWidth = (right - left) / 4;
+const slot = groupWidth / 8;
+const xOf = (week, day) => left + week * groupWidth + slot * (day + 0.5);
+WEEKS.forEach((week, w) => {
+  week.forEach((value, d) => {
+    svg.append(el('rect', { class: `bar${d === 0 ? ' sun' : ''}`, x: xOf(w, d), y: yOf(value), width: slot * 0.72, height: base - yOf(value) }));
+    svg.append(el('text', { x: xOf(w, d) + slot * 0.36, y: base + 3.4, 'text-anchor': 'middle' }, DAY[d]));
+  });
+  svg.append(el('text', { class: 'wk', x: xOf(w, 3) + slot * 0.36, y: base + 8.4, 'text-anchor': 'middle' }, `Week ${w + 1}`));
+});
+
+// Callout: Sunday to Wednesday in week 1.
+const wedX = xOf(0, 3) + slot * 0.36;
+svg.append(el('line', { class: 'lead', x1: wedX, x2: wedX, y1: yOf(WEEKS[0][3]) - 1, y2: yOf(34) }));
+svg.append(el('text', { class: 'call', x: wedX + 1.2, y: yOf(34) + 1 }, '-94% by Wed'));
+</script>
+</body>
+</html>
