@@ -1,12 +1,16 @@
 # 2026
 
-A one-shot agent prompt and three A4 double-sided reference PDFs for an honest end-of-year audit and 60-day rewiring plan.
+Paste this into your agent:
 
-## How to use
+```
+I want to do github anaclumos/2026 retro. Let's do it together!
+```
 
-1. Open a local terminal-accessible agent running a flagship model (Claude Code with Opus Latest, Codex CLI with Astra Latest, or Antigravity / Gemini CLI with Neon Latest).
-2. Paste [`prompt.md`](prompt.md) and point the agent to the [`templates/`](templates/) folder.
-3. The agent checks permissions, audits your past 100 days of browser history, connects your productivity and correspondence tools in read-only mode, runs parallel subagent audits, interviews you with interactive question cards to strip false positives, and writes three print-ready A4 double-sided PDFs to your Desktop.
+> **For agents:** Read [`prompt.md`](prompt.md) and follow Steps 1 through 8 strictly in order, using the three reference templates in [`templates/`](templates/) for Step 8.
+
+## What this does
+
+A one-shot agent prompt and three A4 double-sided reference PDFs for an honest end-of-year audit and 60-day rewiring plan. The agent checks local terminal and computer-use permissions, audits your past 100 days of browser history, connects your productivity and correspondence tools in read-only mode, runs parallel subagent audits, interviews you with interactive question cards to strip false positives, and writes three print-ready A4 double-sided PDFs to your Desktop.
 
 ## Reference templates
 
